@@ -82,8 +82,8 @@ func (h hysteria2) Parse(m map[string]any) (resultList []types.ProxyNode, err er
 	if d, exist := m["alpn"]; exist {
 		innerNode.Tls["alpn"] = d
 	}
-	if d, exist := m["sni"]; exist {
-		innerNode.Tls["server_name"] = d.(string)
+	if d, exist := getStringAlias(m, "sni", "servername"); exist {
+		innerNode.Tls["server_name"] = d
 	}
 	if d, exist := m["up"]; exist {
 		innerNode.UpMbps = d.(int)

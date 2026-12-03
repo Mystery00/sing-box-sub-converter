@@ -58,12 +58,13 @@ func (v vless) Parse(m map[string]any) (resultList []types.ProxyNode, err error)
 	if d, exist := m["skip-cert-verify"]; exist {
 		innerNode.Tls["insecure"] = d.(bool)
 	}
-	if d, exist := m["sni"]; exist {
-		innerNode.Tls["server_name"] = d.(string)
+	if d, exist := getStringAlias(m, "sni", "servername"); exist {
+		innerNode.Tls["server_name"] = d
 	}
 	if d, exist := m["reality-opts"]; exist {
 		mm := d.(map[string]any)
-		innerNode.Reality["security"] = true
+		// sing-box 的 reality 配置使用 enabled 字段
+		innerNode.Reality["enabled"] = true
 		if d, exist := mm["public-key"]; exist {
 			innerNode.Reality["public_key"] = d.(string)
 		}
@@ -98,8 +99,22 @@ func (vless) Convert2SingBox(node types.ProxyNode) map[string]any {
 	m["server_port"] = uint16(pp)
 	m["uuid"] = innerNode.Uuid
 	m["flow"] = innerNode.Flow
-	if innerNode.Tls != nil {
-		m["tls"] = innerNode.Tls
+	// 复制 tls 配置，避免修改节点上共享的 map
+	tls := make(map[string]any, len(innerNode.Tls)+4)
+	for k, val := range innerNode.Tls {
+		tls[k] = val
+	}
+	// reality 必须写入 tls.reality，否则生成的配置会退化为普通 TLS 握手
+	if len(innerNode.Reality) > 0 {
+		reality := make(map[string]any, len(innerNode.Reality))
+		for k, val := range innerNode.Reality {
+			reality[k] = val
+		}
+		tls["enabled"] = true
+		tls["reality"] = reality
+	}
+	if len(tls) > 0 {
+		m["tls"] = tls
 	}
 	return m
 }

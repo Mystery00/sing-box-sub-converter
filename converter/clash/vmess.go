@@ -91,11 +91,11 @@ func (v vmess) Parse(m map[string]any) (resultList []types.ProxyNode, err error)
 		innerNode.Tls["insecure"] = d.(bool)
 	}
 
-	if d, exist := m["sni"]; exist {
+	if d, exist := getStringAlias(m, "sni", "servername"); exist {
 		if len(innerNode.Tls) == 0 {
 			innerNode.Tls = make(map[string]any)
 		}
-		innerNode.Tls["server_name"] = d.(string)
+		innerNode.Tls["server_name"] = d
 	}
 
 	if d, exist := m["alpn"]; exist {

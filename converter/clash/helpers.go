@@ -25,6 +25,17 @@ func getString(m map[string]any, key string) (string, bool) {
 	return s, true
 }
 
+// getStringAlias 按顺序读取多个候选字段，返回第一个非空值。
+// 用于兼容不同 Clash 实现或订阅源对同一语义字段的不同命名（如 sni / servername）。
+func getStringAlias(m map[string]any, keys ...string) (string, bool) {
+	for _, key := range keys {
+		if s, ok := getString(m, key); ok {
+			return s, true
+		}
+	}
+	return "", false
+}
+
 // getInt 安全读取 map 中的整数字段。
 // 兼容 int / int64 / float64 / 数字字符串。非数字时返回 0, false。
 func getInt(m map[string]any, key string) (int, bool) {

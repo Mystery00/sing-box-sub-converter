@@ -72,7 +72,7 @@ func (s anytls) Parse(m map[string]any) (resultList []types.ProxyNode, err error
 	if d, exist := getBool(m, "skip-cert-verify"); exist {
 		innerNode.Tls["insecure"] = d
 	}
-	if d, exist := getString(m, "sni"); exist {
+	if d, exist := getStringAlias(m, "sni", "servername"); exist {
 		innerNode.Tls["server_name"] = d
 	}
 	if d, exist := getStringSlice(m, "alpn"); exist {
